@@ -1,10 +1,17 @@
 import api from './api';
 import { quizzes } from './api';
+import { getMockData } from './mockDataService';
 
 const instructorApi = {
   // Profile
   getProfile: async () => {
     try {
+      // Check if we're in demo mode
+      if (localStorage.getItem('demoMode') === 'true') {
+        await new Promise(resolve => setTimeout(resolve, 300));
+        return mockData.users.instructor.profile;
+      }
+      
       const response = await api.get('/api/accounts/instructors/profile/');
       return response.data;
     } catch (error) {
@@ -26,6 +33,12 @@ const instructorApi = {
   // Students
   getStudents: async () => {
     try {
+      // Check if we're in demo mode
+      if (localStorage.getItem('demoMode') === 'true') {
+        await new Promise(resolve => setTimeout(resolve, 300));
+        return mockData.students;
+      }
+      
       const response = await api.get('/api/accounts/instructors/students/');
       return response.data;
     } catch (error) {
@@ -57,6 +70,12 @@ const instructorApi = {
   // Modules
   getModules: async () => {
     try {
+      // Check if we're in demo mode
+      if (localStorage.getItem('demoMode') === 'true') {
+        await new Promise(resolve => setTimeout(resolve, 300));
+        return mockData.modules;
+      }
+      
       const response = await api.get('/api/modules/instructor/modules/');
       return response.data;
     } catch (error) {

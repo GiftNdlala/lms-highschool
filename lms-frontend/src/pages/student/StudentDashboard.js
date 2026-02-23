@@ -17,13 +17,26 @@ const StudentDashboard = () => {
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const token = localStorage.getItem('access_token');
-        const response = await axios.get('http://localhost:8000/api/student/dashboard/', {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
-        setStats(response.data);
+        // Check if we're in demo mode
+        if (localStorage.getItem('demoMode') === 'true') {
+          // Simulate loading delay
+          await new Promise(resolve => setTimeout(resolve, 500));
+          setStats({
+            enrolledCourses: 3,
+            completedCourses: 1,
+            upcomingAssignments: 2,
+            pendingAssignments: 1,
+            totalModules: 3
+          });
+        } else {
+          const token = localStorage.getItem('access_token');
+          const response = await axios.get('http://localhost:8000/api/student/dashboard/', {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+          setStats(response.data);
+        }
       } catch (error) {
         console.error('Error fetching dashboard data:', error);
         // Set default stats if API call fails

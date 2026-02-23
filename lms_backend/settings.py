@@ -32,13 +32,14 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     'rest_framework_simplejwt.token_blacklist',
     'django_filters',
-    
+
     # Local apps
     'accounts.apps.AccountsConfig',
-    'courses.apps.CoursesConfig',
-    'modules.apps.ModulesConfig',
-    'assignments',
+    'schools.apps.SchoolsConfig',
+    'attendance.apps.AttendanceConfig',
     'assessments.apps.AssessmentsConfig',
+    'discipline.apps.DisciplineConfig',
+    'fees.apps.FeesConfig',
 ]
 
 MIDDLEWARE = [
@@ -81,12 +82,9 @@ if DEBUG:
         }
     }
 else:
-    pass
-    
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
             'NAME': os.getenv('DB_NAME', 'lms_db'),
             'USER': os.getenv('DB_USER', 'postgres'),
             'PASSWORD': os.getenv('DB_PASSWORD', ''),
@@ -128,11 +126,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Custom user model
 AUTH_USER_MODEL = 'accounts.User'
-
-# Authentication settings
-AUTHENTICATION_BACKENDS = [
-    'accounts.backends.EmailBackend',
-]
 
 # JWT settings
 SIMPLE_JWT = {

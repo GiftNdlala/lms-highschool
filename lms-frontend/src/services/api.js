@@ -1,173 +1,143 @@
-import axios from 'axios';
+// Minimal API client using fetch with demo mode support
+import { getMockData, mockAuth } from './mockDataService';
 
-const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+const API_BASE = process.env.REACT_APP_API_BASE_URL || 'http://localhost:8000/api';
 
-// Create axios instance with default config
-const api = axios.create({
-  baseURL: BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
-
-
-// Request interceptor for adding auth token
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('access_token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
-
-// Response interceptor for handling token refresh
-api.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
-
-    // If the error is 401 and we haven't tried to refresh the token yet
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
-
-      try {
-        const refreshToken = localStorage.getItem('refresh_token');
-        if (!refreshToken) {
-          throw new Error('No refresh token available');
-        }
-
-        const response = await axios.post(`${BASE_URL}/api/auth/token/refresh/`, {
-          refresh: refreshToken,
-        });
-
-        const { access } = response.data;
-        localStorage.setItem('access_token', access);
-
-        // Retry the original request with the new token
-        originalRequest.headers.Authorization = `Bearer ${access}`;
-        return axios(originalRequest);
-      } catch (refreshError) {
-        // If refresh token is invalid, logout the user
-        localStorage.removeItem('access_token');
-        localStorage.removeItem('refresh_token');
-        localStorage.removeItem('user');
-        localStorage.removeItem('role_data');
-        window.location.href = '/login';
-        return Promise.reject(refreshError);
-      }
-    }
-
-    return Promise.reject(error);
-  }
-);
-
-// Error handling function
-const handleApiError = (error) => {
-  if (error.response) {
-    const message = error.response.data.message || 'An error occurred';
-    throw new Error(message);
-  } else if (error.request) {
-    throw new Error('No response received from server');
-  } else {
-    throw new Error('Error setting up request');
-  }
+// Check if we're in demo mode
+const isDemoMode = () => {
+  return localStorage.getItem('demoMode') === 'true';
 };
 
-// Fetches a list of students from the Django backend using a GET request.
-// The function returns a promise that resolves to the JSON response.
-// If the request fails, it logs an error to the console.
-/*export const fetchStudents = () => {
-    return fetch("http://localhost:8000/api/modules/instructor/modules/1/students/")
-        .then(response => response.json())
-        .catch(error => console.error("Error:", error));
-};*/
+export async function apiFetch(path, { method = 'GET', headers = {}, body, authTokenProvider } = {}) {
+  // If in demo mode, return mock data
+  if (isDemoMode()) {
+    // Simulate network delay for realistic feel
+    await new Promise(resolve => setTimeout(resolve, 300));
+    
+    const mockData = getMockData(path);
+    if (mockData !== null) {
+      return mockData;
+    }
+    
+    // For POST/PUT/DELETE operations in demo mode, return success
+    if (method !== 'GET') {
+      return { success: true, message: 'Demo mode: Operation simulated successfully' };
+    }
+  }
+
+  // Production API logic
+  const finalHeaders = {
+    'Content-Type': 'application/json',
+    ...headers,
+  };
+
+  const token = typeof authTokenProvider === 'function' ? authTokenProvider() : null;
+    if (token) {
+    finalHeaders['Authorization'] = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers: finalHeaders,
+    body: body ? JSON.stringify(body) : undefined,
+    credentials: 'include',
+  });
+
+  const contentType = response.headers.get('content-type') || '';
+  const isJson = contentType.includes('application/json');
+  const data = isJson ? await response.json().catch(() => null) : await response.text();
+
+  if (!response.ok) {
+    const error = new Error('API Error');
+    error.status = response.status;
+    error.data = data;
+    throw error;
+  }
+
+  return data;
+}
+
+export { API_BASE };
 
 
 // Module Management Functions
 export const getModules = async () => {
   try {
-    const response = await api.get('/api/courses/modules/');
-    return response.data;
+    const response = await apiFetch('/courses/modules/');
+    return response;
   } catch (error) {
-    throw handleApiError(error);
+    throw error;
   }
 };
 
 export const getModuleById = async (moduleId) => {
   try {
-    const response = await api.get(`/api/courses/modules/${moduleId}/`);
-    return response.data;
+    const response = await apiFetch(`/courses/modules/${moduleId}/`);
+    return response;
   } catch (error) {
-    throw handleApiError(error);
+    throw error;
   }
 };
 
 export const createModule = async (moduleData) => {
   try {
-    const response = await api.post('/api/courses/modules/', moduleData);
-    return response.data;
+    const response = await apiFetch('/courses/modules/', { method: 'POST', body: moduleData });
+    return response;
   } catch (error) {
-    throw handleApiError(error);
+    throw error;
   }
 };
 
 export const updateModule = async (moduleId, moduleData) => {
   try {
-    const response = await api.put(`/api/courses/modules/${moduleId}/`, moduleData);
-    return response.data;
+    const response = await apiFetch(`/courses/modules/${moduleId}/`, { method: 'PUT', body: moduleData });
+    return response;
   } catch (error) {
-    throw handleApiError(error);
+    throw error;
   }
 };
 
 export const deleteModule = async (moduleId) => {
   try {
-    await api.delete(`/api/courses/modules/${moduleId}/`);
+    await apiFetch(`/courses/modules/${moduleId}/`, { method: 'DELETE' });
   } catch (error) {
-    throw handleApiError(error);
+    throw error;
   }
 };
 
 export const getModuleStudents = async (moduleId) => {
   try {
-    const response = await api.get(`/api/courses/modules/${moduleId}/students/`);
-    return response.data;
+    const response = await apiFetch(`/courses/modules/${moduleId}/students/`);
+    return response;
   } catch (error) {
-    throw handleApiError(error);
+    throw error;
   }
 };
 
 export const updateModuleStudents = async (moduleId, studentIds) => {
   try {
-    const response = await api.put(`/api/courses/modules/${moduleId}/students/`, {
-      student_ids: studentIds
-    });
-    return response.data;
+    const response = await apiFetch(`/courses/modules/${moduleId}/students/`, { method: 'PUT', body: { student_ids: studentIds } });
+    return response;
   } catch (error) {
-    throw handleApiError(error);
+    throw error;
   }
 };
 
 export const getModuleContent = async (moduleId) => {
   try {
-    const response = await api.get(`/api/courses/modules/${moduleId}/content/`);
-    return response.data;
+    const response = await apiFetch(`/courses/modules/${moduleId}/content/`);
+    return response;
   } catch (error) {
-    throw handleApiError(error);
+    throw error;
   }
 };
 
 export const updateModuleContent = async (moduleId, contentData) => {
   try {
-    const response = await api.put(`/api/courses/modules/${moduleId}/content/`, contentData);
-    return response.data;
+    const response = await apiFetch(`/courses/modules/${moduleId}/content/`, { method: 'PUT', body: contentData });
+    return response;
   } catch (error) {
-    throw handleApiError(error);
+    throw error;
   }
 };
 
@@ -176,8 +146,8 @@ export const quizzes = {
   // Instructor endpoints
   getModuleQuizzes: async (moduleId) => {
     try {
-      const response = await api.get(`/api/modules/modules/${moduleId}/quizzes/`);
-      return response.data;
+      const response = await apiFetch(`/modules/modules/${moduleId}/quizzes/`);
+      return response;
     } catch (error) {
       console.error('Error fetching module quizzes:', error);
       throw error;
@@ -186,8 +156,8 @@ export const quizzes = {
 
   createQuiz: async (moduleId, quizData) => {
     try {
-      const response = await api.post(`/api/modules/modules/${moduleId}/quizzes/create/`, quizData);
-      return response.data;
+      const response = await apiFetch(`/modules/modules/${moduleId}/quizzes/create/`, { method: 'POST', body: quizData });
+      return response;
     } catch (error) {
       console.error('Error creating quiz:', error);
       throw error;
@@ -196,8 +166,8 @@ export const quizzes = {
 
   addQuizQuestion: async (quizId, questionData) => {
     try {
-      const response = await api.post(`/api/modules/quizzes/${quizId}/questions/`, questionData);
-      return response.data;
+      const response = await apiFetch(`/modules/quizzes/${quizId}/questions/`, { method: 'POST', body: questionData });
+      return response;
     } catch (error) {
       console.error('Error adding quiz question:', error);
       throw error;
@@ -206,8 +176,8 @@ export const quizzes = {
 
   publishQuiz: async (quizId) => {
     try {
-      const response = await api.post(`/api/modules/quizzes/${quizId}/publish/`);
-      return response.data;
+      const response = await apiFetch(`/modules/quizzes/${quizId}/publish/`, { method: 'POST' });
+      return response;
     } catch (error) {
       console.error('Error publishing quiz:', error);
       throw error;
@@ -217,8 +187,8 @@ export const quizzes = {
   // Student endpoints
   getStudentQuizzes: async (moduleId) => {
     try {
-      const response = await api.get(`/api/modules/student/modules/${moduleId}/quizzes/`);
-      return response.data;
+      const response = await apiFetch(`/modules/student/modules/${moduleId}/quizzes/`);
+      return response;
     } catch (error) {
       console.error('Error fetching student quizzes:', error);
       throw error;
@@ -227,8 +197,8 @@ export const quizzes = {
 
   startQuizAttempt: async (quizId) => {
     try {
-      const response = await api.post(`/api/modules/quizzes/${quizId}/attempt/`);
-      return response.data;
+      const response = await apiFetch(`/modules/quizzes/${quizId}/attempt/`, { method: 'POST' });
+      return response;
     } catch (error) {
       console.error('Error starting quiz attempt:', error);
       throw error;
@@ -237,8 +207,8 @@ export const quizzes = {
 
   submitQuizAttempt: async (attemptId, answers) => {
     try {
-      const response = await api.post(`/api/modules/quiz-attempts/${attemptId}/submit/`, { answers });
-      return response.data;
+      const response = await apiFetch(`/modules/quiz-attempts/${attemptId}/submit/`, { method: 'POST', body: { answers } });
+      return response;
     } catch (error) {
       console.error('Error submitting quiz attempt:', error);
       throw error;
@@ -247,8 +217,8 @@ export const quizzes = {
 
   getQuizQuestions: async (quizId) => {
     try {
-      const response = await api.get(`/api/modules/quizzes/${quizId}/get-questions/`);
-      return response.data;
+      const response = await apiFetch(`/modules/quizzes/${quizId}/get-questions/`);
+      return response;
     } catch (error) {
       console.error('Error getting quiz questions:', error);
       throw error;
@@ -260,8 +230,22 @@ export const quizzes = {
 export const auth = {
   login: async (credentials) => {
     try {
-      const response = await api.post('/api/accounts/login/', credentials);
-      const { access, refresh, user, role_data } = response.data;
+      // Check if we're in demo mode
+      if (localStorage.getItem('demoMode') === 'true') {
+        const mockResponse = mockAuth.login(credentials);
+        
+        // Store mock tokens and user data
+        localStorage.setItem('access_token', mockResponse.access);
+        localStorage.setItem('refresh_token', mockResponse.refresh);
+        localStorage.setItem('user', JSON.stringify(mockResponse.user));
+        localStorage.setItem('role_data', JSON.stringify(mockResponse.role_data));
+        
+        return mockResponse;
+      }
+
+      // Production login logic
+      const response = await apiFetch('/accounts/login/', { method: 'POST', body: credentials });
+      const { access, refresh, user, role_data } = response;
       
       // Store tokens and user data
       localStorage.setItem('access_token', access);
@@ -269,7 +253,7 @@ export const auth = {
       localStorage.setItem('user', JSON.stringify(user));
       localStorage.setItem('role_data', JSON.stringify(role_data));
       
-      return response.data;
+      return response;
     } catch (error) {
       console.error('Login error:', error);
       throw error;
@@ -301,50 +285,50 @@ export const auth = {
 };
 
 export const instructor = {
-  addStudent: (data) => api.post('/api/accounts/instructors/add_student/', data),
-  getProfile: () => api.get('/api/accounts/instructors/profile/'),
-  getStudents: () => api.get('/api/accounts/instructors/students/'),
-  deleteStudent: (studentId) => api.delete(`/api/accounts/instructors/students/${studentId}/`),
-  getModules: () => api.get('/api/modules/instructor/modules/'),
-  getModule: (id) => api.get(`/api/modules/instructor/modules/${id}/`),
-  createModule: (data) => api.post('/api/modules/instructor/modules/', data),
-  updateModule: (id, data) => api.put(`/api/modules/instructor/modules/${id}/`, data),
-  deleteModule: (id) => api.delete(`/api/modules/instructor/modules/${id}/`),
-  getModuleContent: (moduleId) => api.get(`/api/modules/instructor/modules/${moduleId}/content/`),
-  addModuleContent: (moduleId, data) => api.post(`/api/modules/instructor/modules/${moduleId}/content/`, data),
+  addStudent: (data) => apiFetch('/accounts/instructors/add_student/', { method: 'POST', body: data }),
+  getProfile: () => apiFetch('/accounts/instructors/profile/'),
+  getStudents: () => apiFetch('/accounts/instructors/students/'),
+  deleteStudent: (studentId) => apiFetch(`/accounts/instructors/students/${studentId}/`, { method: 'DELETE' }),
+  getModules: () => apiFetch('/modules/instructor/modules/'),
+  getModule: (id) => apiFetch(`/modules/instructor/modules/${id}/`),
+  createModule: (data) => apiFetch('/modules/instructor/modules/', { method: 'POST', body: data }),
+  updateModule: (id, data) => apiFetch(`/modules/instructor/modules/${id}/`, { method: 'PUT', body: data }),
+  deleteModule: (id) => apiFetch(`/modules/instructor/modules/${id}/`, { method: 'DELETE' }),
+  getModuleContent: (moduleId) => apiFetch(`/modules/instructor/modules/${moduleId}/content/`),
+  addModuleContent: (moduleId, data) => apiFetch(`/modules/instructor/modules/${moduleId}/content/`, { method: 'POST', body: data }),
   updateModuleContent: (moduleId, contentId, data) => 
-    api.put(`/api/modules/instructor/modules/${moduleId}/content/${contentId}/`, data),
+    apiFetch(`/modules/instructor/modules/${moduleId}/content/${contentId}/`, { method: 'PUT', body: data }),
   deleteModuleContent: (moduleId, contentId) => 
-    api.delete(`/api/modules/instructor/modules/${moduleId}/content/${contentId}/`),
+    apiFetch(`/modules/instructor/modules/${moduleId}/content/${contentId}/`, { method: 'DELETE' }),
 };
 
 export const courses = {
-  list: () => api.get('/api/courses/'),
-  getEnrolledCourses: () => api.get('/api/courses/enrolled/'),
-  getCourse: (id) => api.get(`/api/courses/${id}/`),
-  enroll: (courseId) => api.post(`/api/courses/${courseId}/enroll/`),
-  unenroll: (courseId) => api.post(`/api/courses/${courseId}/unenroll/`),
-  getModules: (courseId) => api.get(`/api/courses/${courseId}/modules/`),
-  getModule: (courseId, moduleId) => api.get(`/api/courses/${courseId}/modules/${moduleId}/`),
-  completeModule: (courseId, moduleId) => api.post(`/api/courses/${courseId}/modules/${moduleId}/complete/`),
-  getProgress: (courseId) => api.get(`/api/courses/${courseId}/progress/`),
+  list: () => apiFetch('/courses/'),
+  getEnrolledCourses: () => apiFetch('/courses/enrolled/'),
+  getCourse: (id) => apiFetch(`/courses/${id}/`),
+  enroll: (courseId) => apiFetch(`/courses/${courseId}/enroll/`, { method: 'POST' }),
+  unenroll: (courseId) => apiFetch(`/courses/${courseId}/unenroll/`, { method: 'POST' }),
+  getModules: (courseId) => apiFetch(`/courses/${courseId}/modules/`),
+  getModule: (courseId, moduleId) => apiFetch(`/courses/${courseId}/modules/${moduleId}/`),
+  completeModule: (courseId, moduleId) => apiFetch(`/courses/${courseId}/modules/${moduleId}/complete/`, { method: 'POST' }),
+  getProgress: (courseId) => apiFetch(`/courses/${courseId}/progress/`),
 };
 
 export const assignments = {
-  list: (courseId) => api.get(`/api/courses/${courseId}/assignments/`),
-  get: (courseId, assignmentId) => api.get(`/api/courses/${courseId}/assignments/${assignmentId}/`),
+  list: (courseId) => apiFetch(`/courses/${courseId}/assignments/`),
+  get: (courseId, assignmentId) => apiFetch(`/courses/${courseId}/assignments/${assignmentId}/`),
   submit: (courseId, assignmentId, data) => 
-    api.post(`/api/courses/${courseId}/assignments/${assignmentId}/submit/`, data),
+    apiFetch(`/courses/${courseId}/assignments/${assignmentId}/submit/`, { method: 'POST', body: data }),
   getSubmissions: (courseId, assignmentId) => 
-    api.get(`/api/courses/${courseId}/assignments/${assignmentId}/submissions/`),
+    apiFetch(`/courses/${courseId}/assignments/${assignmentId}/submissions/`),
 };
 
 export const grades = {
-  getCourseGrades: (courseId) => api.get(`/api/courses/${courseId}/grades/`),
+  getCourseGrades: (courseId) => apiFetch(`/courses/${courseId}/grades/`),
   getAssignmentGrade: (courseId, assignmentId) => 
-    api.get(`/api/courses/${courseId}/assignments/${assignmentId}/grade/`),
-  getAllGrades: () => api.get('/api/grades/'),
+    apiFetch(`/courses/${courseId}/assignments/${assignmentId}/grade/`),
+  getAllGrades: () => apiFetch('/grades/'),
 };
 
 // Default export for backward compatibility
-export default api; 
+export default apiFetch; 

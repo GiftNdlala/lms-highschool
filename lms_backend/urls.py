@@ -8,10 +8,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 api_patterns = [
     path('auth/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('auth/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
-    path('accounts/', include('accounts.urls')),
-    path('modules/', include('modules.urls')),
-    path('assignments/', include('assignments.urls')),
-    path('assessments/', include('assessments.urls')),
+    # Local app routes removed while resetting project structure
 ]
 
 urlpatterns = [

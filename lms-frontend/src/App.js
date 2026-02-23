@@ -2,6 +2,9 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
+import { AuthProvider } from './contexts/AuthContext';
+import { SchoolConfigProvider } from './contexts/SchoolConfigContext';
+import { DemoModeProvider } from './contexts/DemoModeContext';
 import RoleSelect from './pages/RoleSelect';
 import LoginFunder from './pages/LoginFunder';
 import LoginStudent from './pages/LoginStudent';
@@ -47,8 +50,11 @@ import QuizAttempt from './pages/student/QuizAttempt';
 
 function App() {
   return (
-    <Router>
-      <Routes>
+    <DemoModeProvider>
+      <AuthProvider>
+        <SchoolConfigProvider>
+          <Router>
+            <Routes>
         {/* Public routes */}
         <Route path="/" element={<Navigate to="/select-role" replace />} />
         <Route path="/select-role" element={<RoleSelect />} />
@@ -119,8 +125,11 @@ function App() {
 
         {/* Default redirect */}
         <Route path="*" element={<Navigate to="/select-role" replace />} />
-      </Routes>
-    </Router>
+            </Routes>
+          </Router>
+        </SchoolConfigProvider>
+      </AuthProvider>
+    </DemoModeProvider>
   );
 }
 

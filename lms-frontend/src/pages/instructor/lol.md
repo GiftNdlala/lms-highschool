@@ -2,7 +2,7 @@
 
 # 📚 Learning Management System (LMS) – Project Presentation
 
-**By:** Gift Ndlala – Intern Developer at GRACE ARTISAN SCHOOL (G.A.S)
+**By:** Gift Ndlala – Intern Developer at AFRINEXEL
 
 ---
 
@@ -49,7 +49,7 @@
 
 ### ❗ The Problem
 
-GAS had no central place for learners to:
+AFRINEXEL had no central place for learners to:
 
 * Access course materials
 * Submit assignments or receive grades
@@ -58,7 +58,7 @@ GAS had no central place for learners to:
 
 ### 🎯 Objectives
 
-* Create a full-stack LMS for GAS
+* Create a full-stack LMS for AFRINEXEL
 * Make it easy for instructors to manage courses/modules
 * Give students one platform for PDFs, uploads, announcements, and progress
 * Keep everything secure, structured, and scalable
@@ -153,7 +153,7 @@ GAS had no central place for learners to:
 
 ---
 
-## 🔹 7. Application at GAS
+## 🔹 7. Application at AFRINEXEL
 
 🎓 **Used for:**
 
@@ -174,7 +174,7 @@ GAS had no central place for learners to:
 * Replaces messy WhatsApp drop-offs
 * Easier to track who’s submitting and what’s missing
 * Less stress for students AND instructors
-* Sets the tone for future digital learning at GAS
+* Sets the tone for future digital learning at AFRINEXEL
 
 ---
 
@@ -248,13 +248,13 @@ Based on professional standards, the current LMS has an estimated development va
 * Support & training documentation
 * Project management and maintenance planning
 
-🧾 **In other words:** GAS now owns a functional, enterprise-grade LMS system without having spent the multi-million-rand cost it would typically require to build and maintain this system externally.
+🧾 **In other words:** AFRINEXEL now owns a functional, enterprise-grade LMS system without having spent the multi-million-rand cost it would typically require to build and maintain this system externally.
 
 ---
 
 ## 🤝 Ownership & Partnership Proposal
 
-Firstly, I want to sincerely thank GRACE ARTISAN SCHOOL for trusting me with this high-impact project and granting me the space to explore, lead, and grow professionally. It has been both an educational and career-defining experience, and I do not take the opportunity for granted.
+Firstly, I want to sincerely thank AFRINEXEL for trusting me with this high-impact project and granting me the space to explore, lead, and grow professionally. It has been both an educational and career-defining experience, and I do not take the opportunity for granted.
 
 Although, in line with intellectual property practices and ethical compensation for digital products, I would like to formally propose the following:
 
@@ -271,7 +271,7 @@ As such, unless otherwise contractually agreed:
 
 ### 💼 Partnership / Compensation Proposal
 
-Given the project's strategic importance to G.A.S and the significant value created by two interns under self-motivated conditions, I propose the following options:
+Given the project's strategic importance to AFRINEXEL and the significant value created by two interns under self-motivated conditions, I propose the following options:
 
 #### **Option A: Budgeted Compensation**
 
@@ -295,7 +295,7 @@ If the LMS will be monetized or used to serve **paying students**, a contract-ba
 
 #### **Option C: Ownership & Use License Agreement**
 
-If GRACE ARTISAN SCHOOL intends to fully own, deploy, or publicly represent this LMS as part of its digital infrastructure:
+If AFRINEXEL intends to fully own, deploy, or publicly represent this LMS as part of its digital infrastructure:
 
 * A **contract must be signed transferring full rights** to the institution
 * In exchange, developers (Gift & Siphamandla) will receive:
@@ -346,9 +346,9 @@ The LMS project developed under this internship is a fully functional, multi-rol
 
 ## 🙏 Appreciation & Opportunity
 
-First and foremost, I'd like to thank GRACE ARTISAN SCHOOL for trusting me with this opportunity to develop something of significant value. This project has not only allowed me to grow professionally but has also provided me with the real-world experience of building a scalable, production-ready system under internship conditions.
+First and foremost, I'd like to thank AFRINEXEL for trusting me with this opportunity to develop something of significant value. This project has not only allowed me to grow professionally but has also provided me with the real-world experience of building a scalable, production-ready system under internship conditions.
 
-This LMS was built entirely from scratch, using my own development tools, devices, and hosting services, outside of any pre-existing GAS infrastructure.
+This LMS was built entirely from scratch, using my own development tools, devices, and hosting services, outside of any pre-existing AFRINEXEL infrastructure.
 
 ---
 
@@ -361,7 +361,7 @@ This LMS was built entirely from scratch, using my own development tools, device
 Unless otherwise contractually agreed upon:
 
 * **Full ownership of the source code remains with the developers involved** — namely, myself (Gift Ndlala) and co-developer **Siphamandla**.
-* Any deployment, public release, or operational use of this LMS by GAS or its partners **must be preceded by a signed agreement** detailing licensing terms and compensation.
+* Any deployment, public release, or operational use of this LMS by AFRINEXEL or its partners **must be preceded by a signed agreement** detailing licensing terms and compensation.
 
 ---
 
@@ -374,7 +374,7 @@ A once-off payment to acknowledge and reward the value created by two independen
 
 #### 2️⃣ **Intellectual Property Agreement**
 
-If the system will be fully owned by GAS, a **formal IP transfer agreement** should be signed outlining:
+If the system will be fully owned by AFRINEXEL, a **formal IP transfer agreement** should be signed outlining:
 
 * Scope of rights
 * Developer credit
@@ -393,7 +393,7 @@ This ensures that the developers are continuously rewarded for ongoing use while
 
 ## ⚖️ Summary Statement
 
-> I respectfully request a written agreement from GRACE ARTISAN SCHOOL that clarifies ownership rights, deployment intentions, and a fair compensation or royalty structure — either as a fixed payment or as part of a revenue-sharing model.
+> I respectfully request a written agreement from AFRINEXEL that clarifies ownership rights, deployment intentions, and a fair compensation or royalty structure — either as a fixed payment or as part of a revenue-sharing model.
 
 As a young intern, I am not employed or salaried, yet I’ve built a product that rivals enterprise systems in function and potential. This proposal seeks to ensure fair recognition and sustainable collaboration between independent developers and the institution.
 

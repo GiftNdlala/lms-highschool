@@ -1,7 +1,13 @@
 import axios from 'axios';
 import { quizzes } from './api';
+import { getMockData } from './mockDataService';
 
 const BASE_URL = 'http://localhost:8000/api';
+
+// Check if we're in demo mode
+const isDemoMode = () => {
+  return localStorage.getItem('demoMode') === 'true';
+};
 
 // Create axios instance with auth header
 const api = axios.create({
@@ -20,9 +26,30 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Mock API wrapper for demo mode
+const mockApi = {
+  get: async (url) => {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const mockData = getMockData(url);
+    return { data: mockData };
+  },
+  post: async (url, data) => {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return { data: { success: true, message: 'Demo mode: Operation completed' } };
+  },
+  patch: async (url, data) => {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return { data: { success: true, message: 'Demo mode: Operation completed' } };
+  }
+};
+
 const studentApi = {
   // Grades
   getGrades: async () => {
+    if (isDemoMode()) {
+      const response = await mockApi.get('/modules/student/grades/');
+      return response.data;
+    }
     const response = await api.get('/modules/student/grades/');
     return response.data;
   },

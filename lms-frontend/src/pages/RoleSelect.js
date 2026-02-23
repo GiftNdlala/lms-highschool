@@ -13,6 +13,7 @@ import PersonIcon from '@mui/icons-material/Person';
 import BusinessIcon from '@mui/icons-material/Business';
 import '../Roleselect.css';
 import LogoText from '../components/LogoText';
+import DemoModeToggle from '../components/DemoModeToggle';
 
 const RoleSelect = () => {
   const [selectedRole, setSelectedRole] = useState('');
@@ -68,6 +69,12 @@ const RoleSelect = () => {
         }}
       >
         <LogoText />
+        
+        {/* Demo Mode Toggle */}
+        <Box sx={{ mb: 3, display: 'flex', justifyContent: 'center' }}>
+          <DemoModeToggle />
+        </Box>
+        
         <Typography
           variant="subtitle1"
           sx={{
